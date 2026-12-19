@@ -3,291 +3,229 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101014">
 <title>GIL CAMERA</title>
-
 <style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: #101014;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
-}
-
-header {
-  padding: 20px;
-  background: #19191f;
-}
-
-header h1 {
-  margin: 0;
-  letter-spacing: 3px;
-  color: #e8c477;
-}
-
-header p {
-  color: #aaa;
-  font-size: 12px;
-}
-
-main {
-  padding: 15px;
-  max-width: 500px;
-  margin: auto;
-}
-
-.preview {
-  width: 100%;
-  aspect-ratio: 3/4;
-  background: #25252b;
-  border-radius: 18px;
-  overflow: hidden;
-  position: relative;
-}
-
-video, canvas {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-canvas {
-  display: none;
-}
-
-.controls {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  margin: 18px 0;
-  flex-wrap: wrap;
-}
-
-button {
-  border: none;
-  padding: 13px 18px;
-  border-radius: 12px;
-  background: #292932;
-  color: white;
-  font-size: 14px;
-  font-weight: bold;
-}
-
-.capture {
-  background: #e8c477;
-  color: #111;
-  padding: 16px 25px;
-}
-
-button:active {
-  transform: scale(.96);
-}
-
-.panel {
-  background: #1b1b22;
-  border-radius: 15px;
-  padding: 15px;
-  margin-top: 15px;
-  text-align: left;
-}
-
-.panel h3 {
-  color: #e8c477;
-  margin-top: 0;
-}
-
-label {
-  display: block;
-  margin: 15px 0;
-  font-size: 13px;
-}
-
-input[type=range] {
-  width: 100%;
-  accent-color: #e8c477;
-}
-
-#download {
-  display: none;
-  width: 100%;
-  margin-top: 15px;
-  background: #e8c477;
-  color: #111;
-}
-
-#status {
-  color: #aaa;
-  font-size: 13px;
-  margin: 12px;
-}
+*{box-sizing:border-box}
+body{margin:0;background:#101014;color:white;font-family:Arial;text-align:center}
+header{padding:18px;background:#19191f}
+h1{margin:0;color:#e8c477;letter-spacing:3px}
+header p{color:#999;font-size:12px}
+main{max-width:500px;margin:auto;padding:12px}
+.preview{width:100%;aspect-ratio:3/4;background:#25252b;border-radius:17px;overflow:hidden}
+video,canvas{width:100%;height:100%;object-fit:cover}
+canvas{display:none}
+.controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:14px 0}
+button{background:#292932;color:white;border:0;padding:12px;border-radius:10px;font-weight:bold}
+.capture{background:#e8c477;color:#111;padding:15px 23px}
+.panel{background:#1b1b22;padding:14px;border-radius:14px;margin:12px 0;text-align:left}
+h3{color:#e8c477;margin-top:0}
+label{display:block;margin:13px 0;font-size:13px}
+input[type=range]{width:100%;accent-color:#e8c477}
+.filters{display:flex;gap:7px;flex-wrap:wrap}
+.filters button{flex:1;min-width:65px}
+#download{width:100%;background:#e8c477;color:#111;display:none}
+#status{font-size:12px;color:#aaa}
 </style>
 </head>
-
 <body>
-
 <header>
-  <h1>GIL CAMERA</h1>
-  <p>Fotografia • Beleza • Criatividade</p>
+<h1>GIL CAMERA</h1>
+<p>CAPTURE A TUA MELHOR VERSÃO</p>
 </header>
-
 <main>
+<div class="preview">
+<video id="video" autoplay playsinline></video>
+<canvas id="canvas"></canvas>
+</div>
 
-  <div class="preview">
-    <video id="video" autoplay playsinline></video>
-    <canvas id="canvas"></canvas>
-  </div>
+<p id="status">A iniciar câmera...</p>
 
-  <div class="controls">
-    <button onclick="switchCamera()">↻ Trocar câmera</button>
-    <button class="capture" onclick="takePhoto()">● FOTOGRAFAR</button>
-  </div>
+<div class="controls">
+<button onclick="switchCamera()">↻ Virar</button>
+<button class="capture" onclick="takePhoto()">● FOTOGRAFAR</button>
+<button onclick="startCamera()">📷 Ao vivo</button>
+</div>
 
-  <p id="status">A preparar a câmera...</p>
+<div class="panel">
+<h3>🎨 Filtros</h3>
+<div class="filters">
+<button onclick="setFilter('none')">Original</button>
+<button onclick="setFilter('warm')">Quente</button>
+<button onclick="setFilter('mono')">P&B</button>
+<button onclick="setFilter('vivid')">Vivo</button>
+<button onclick="setFilter('soft')">Suave</button>
+</div>
+</div>
 
-  <div class="panel">
-    <h3>✨ Melhorar fotografia</h3>
+<div class="panel">
+<h3>✨ Modo beleza</h3>
+<label>Luminosidade
+<input id="brightness" type="range" min="70" max="160" value="110">
+</label>
+<label>Contraste
+<input id="contrast" type="range" min="70" max="160" value="110">
+</label>
+<label>Cores
+<input id="saturation" type="range" min="0" max="200" value="110">
+</label>
+<label>Suavização
+<input id="softness" type="range" min="0" max="3" step=".5" value="0">
+</label>
+<label>Zoom
+<input id="zoom" type="range" min="1" max="3" step=".1" value="1">
+</label>
+<label>Temporizador
+<select id="timer">
+<option value="0">Sem temporizador</option>
+<option value="3">3 segundos</option>
+<option value="5">5 segundos</option>
+<option value="10">10 segundos</option>
+</select>
+</label>
+<button onclick="resetAll()">Restaurar ajustes</button>
+</div>
 
-    <label>
-      Luminosidade
-      <input id="brightness" type="range" min="50" max="160" value="110">
-    </label>
-
-    <label>
-      Contraste
-      <input id="contrast" type="range" min="50" max="160" value="110">
-    </label>
-
-    <label>
-      Cores
-      <input id="saturation" type="range" min="0" max="200" value="110">
-    </label>
-
-    <label>
-      Suavidade
-      <input id="softness" type="range" min="0" max="5" value="0">
-    </label>
-
-    <button onclick="resetPhoto()">Restaurar imagem</button>
-
-    <button id="download" onclick="savePhoto()">
-      ↓ GUARDAR FOTOGRAFIA
-    </button>
-  </div>
-
+<button id="download" onclick="savePhoto()">⬇ GUARDAR FOTOGRAFIA</button>
 </main>
 
 <script>
-const video = document.getElementById("video");
-const canvas = document.getElementById("canvas");
-const ctx = canvas.getContext("2d");
+const video=document.getElementById("video");
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
 
-let camera = "environment";
-let photoTaken = false;
+let camera="environment";
+let stream=null;
+let captured=false;
+let selectedFilter="none";
 
-async function startCamera() {
-  try {
-    if (window.stream) {
-      window.stream.getTracks().forEach(t => t.stop());
-    }
-
-    window.stream = await navigator.mediaDevices.getUserMedia({
-      video: {
-        facingMode: camera,
-        width: { ideal: 1920 },
-        height: { ideal: 1080 }
-      },
-      audio: false
-    });
-
-    video.srcObject = window.stream;
-    video.style.display = "block";
-    canvas.style.display = "none";
-    photoTaken = false;
-
-    document.getElementById("status").textContent =
-      "Câmera pronta para fotografar.";
-
-  } catch (error) {
-    document.getElementById("status").textContent =
-      "Não foi possível abrir a câmera. Autorize o acesso.";
-  }
+async function startCamera(){
+try{
+if(stream)stream.getTracks().forEach(t=>t.stop());
+stream=await navigator.mediaDevices.getUserMedia({
+video:{facingMode:camera,width:{ideal:1920},height:{ideal:1080}},
+audio:false
+});
+video.srcObject=stream;
+video.style.display="block";
+canvas.style.display="none";
+captured=false;
+document.getElementById("download").style.display="none";
+statusText("Câmera pronta!");
+}catch(e){
+statusText("Autoriza o acesso à câmera nas definições do Chrome.");
+}
 }
 
-function switchCamera() {
-  camera = camera === "environment" ? "user" : "environment";
-  startCamera();
+function statusText(t){
+document.getElementById("status").textContent=t;
 }
 
-function takePhoto() {
-  if (!video.videoWidth) {
-    alert("Aguarde a câmera iniciar.");
-    return;
-  }
-
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-
-  ctx.drawImage(video, 0, 0);
-
-  video.style.display = "none";
-  canvas.style.display = "block";
-
-  photoTaken = true;
-  document.getElementById("download").style.display = "block";
-  document.getElementById("status").textContent =
-    "Fotografia capturada! Agora pode melhorar.";
+function switchCamera(){
+camera=camera==="environment"?"user":"environment";
+startCamera();
 }
 
-function applyEffects() {
-  if (!photoTaken) return;
-
-  const brightness = document.getElementById("brightness").value;
-  const contrast = document.getElementById("contrast").value;
-  const saturation = document.getElementById("saturation").value;
-  const softness = document.getElementById("softness").value;
-
-  canvas.style.filter =
-    `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%) blur(${softness}px)`;
+function setFilter(f){
+selectedFilter=f;
+applyEffects();
 }
 
-["brightness", "contrast", "saturation", "softness"].forEach(id => {
-  document.getElementById(id).addEventListener("input", applyEffects);
+function getFilter(){
+const filters={
+none:"",
+warm:"sepia(.18) saturate(1.2)",
+mono:"grayscale(1)",
+vivid:"saturate(1.6) contrast(1.08)",
+soft:"saturate(1.1) brightness(1.04)"
+};
+return filters[selectedFilter]||"";
+}
+
+function getEffects(){
+return `brightness(${brightness.value}%) contrast(${contrast.value}%) saturate(${saturation.value}%) blur(${softness.value}px) ${getFilter()}`;
+}
+
+function applyEffects(){
+const target=captured?canvas:video;
+target.style.filter=getEffects();
+if(!captured){
+video.style.transform=`scale(${zoom.value})`;
+}
+}
+
+["brightness","contrast","saturation","softness","zoom"].forEach(id=>{
+document.getElementById(id).addEventListener("input",applyEffects);
 });
 
-function resetPhoto() {
-  document.getElementById("brightness").value = 110;
-  document.getElementById("contrast").value = 110;
-  document.getElementById("saturation").value = 110;
-  document.getElementById("softness").value = 0;
-  applyEffects();
+function takePhoto(){
+const seconds=Number(timer.value);
+if(seconds>0){
+let remaining=seconds;
+statusText("Fotografando em "+remaining+"...");
+const interval=setInterval(()=>{
+remaining--;
+if(remaining>0)statusText("Fotografando em "+remaining+"...");
+else{
+clearInterval(interval);
+capture();
+}
+},1000);
+}else capture();
 }
 
-function savePhoto() {
-  if (!photoTaken) return;
+function capture(){
+if(!video.videoWidth){
+statusText("Aguarda a câmera iniciar.");
+return;
+}
+canvas.width=video.videoWidth;
+canvas.height=video.videoHeight;
+ctx.save();
 
-  const output = document.createElement("canvas");
-  output.width = canvas.width;
-  output.height = canvas.height;
+if(camera==="user"){
+ctx.translate(canvas.width,0);
+ctx.scale(-1,1);
+}
 
-  const outCtx = output.getContext("2d");
+ctx.drawImage(video,0,0,canvas.width,canvas.height);
+ctx.restore();
 
-  outCtx.filter = canvas.style.filter || "none";
-  outCtx.drawImage(canvas, 0, 0);
+video.style.display="none";
+canvas.style.display="block";
+captured=true;
+applyEffects();
+document.getElementById("download").style.display="block";
+statusText("Fotografia pronta para guardar!");
+}
 
-  const link = document.createElement("a");
-  link.download = "GIL-CAMERA.jpg";
-  link.href = output.toDataURL("image/jpeg", 0.95);
-  link.click();
+function resetAll(){
+brightness.value=110;
+contrast.value=110;
+saturation.value=110;
+softness.value=0;
+zoom.value=1;
+selectedFilter="none";
+applyEffects();
+}
+
+function savePhoto(){
+if(!captured)return;
+const output=document.createElement("canvas");
+output.width=canvas.width;
+output.height=canvas.height;
+const out=output.getContext("2d");
+out.filter=getEffects();
+out.drawImage(canvas,0,0);
+const link=document.createElement("a");
+link.download="GIL-CAMERA-"+Date.now()+".jpg";
+link.href=output.toDataURL("image/jpeg",.95);
+link.click();
+statusText("Fotografia preparada para guardar!");
 }
 
 startCamera();
 </script>
-
 </body>
 </html>

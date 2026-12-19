@@ -6,89 +6,99 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101014">
 <link rel="manifest" href="./manifest.json">
-<title>GIL CAMERA V4</title>
+<title>GIL CAMERA V5</title>
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101014;color:white;font-family:Arial}
+body{margin:0;background:#101014;color:white;font-family:Arial,sans-serif}
 header{text-align:center;padding:20px;background:#19191f}
 h1{color:#e8c477;letter-spacing:4px;margin:0}
-header p{color:#999;font-size:11px}
-main{max-width:520px;margin:auto;padding:12px}
+header p{color:#aaa;font-size:11px}
+main{max-width:540px;margin:auto;padding:12px}
 .preview{width:100%;aspect-ratio:3/4;background:#25252b;border-radius:18px;overflow:hidden}
-video,canvas{width:100%;height:100%;object-fit:cover}
+video,canvas{width:100%;height:100%;object-fit:contain}
 canvas{display:none}
 .controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:15px 0}
 button{background:#292932;color:white;border:0;padding:12px;border-radius:10px;font-weight:bold}
-.capture{background:#e8c477;color:#111;padding:16px 24px}
+button:active{transform:scale(.97)}
+.capture{background:#e8c477;color:#111;padding:17px 25px}
 .panel{background:#1b1b22;padding:15px;border-radius:15px;margin:12px 0}
 h3{color:#e8c477;margin:0 0 12px}
-label{display:block;font-size:13px;margin:14px 0}
-input[type=range],select{width:100%;margin-top:8px}
-input[type=range]{accent-color:#e8c477}
-select{background:#292932;color:white;padding:10px;border:0;border-radius:8px}
+label{display:block;font-size:13px;margin:15px 0}
+input[type=range]{width:100%;margin-top:9px;accent-color:#e8c477}
+select{width:100%;padding:11px;background:#292932;color:white;border:0;border-radius:8px}
 .filters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.filters button{padding:12px 5px}
 #save{display:none;width:100%;background:#e8c477;color:#111;margin:12px 0}
 #status{text-align:center;color:#aaa;font-size:12px}
+small{color:#999;line-height:1.5}
 </style>
 </head>
 
 <body>
 <header>
 <h1>GIL CAMERA</h1>
-<p>BEAUTY PRO • OFFLINE PHOTOGRAPHY</p>
+<p>V5 • ADVANCED PHOTOGRAPHY ENGINE</p>
 </header>
 
 <main>
+
 <div class="preview">
 <video id="video" autoplay playsinline></video>
 <canvas id="canvas"></canvas>
 </div>
 
-<p id="status">A iniciar câmera...</p>
+<p id="status">A preparar câmera...</p>
 
 <div class="controls">
-<button onclick="switchCamera()">↻ Virar</button>
-<button class="capture" onclick="takePhoto()">● FOTOGRAFAR</button>
-<button onclick="startCamera()">📷 Ao vivo</button>
+<button onclick="switchCamera()">↻ Câmera</button>
+<button class="capture" onclick="takePhoto()">● CAPTURAR</button>
+<button onclick="startCamera()">AO VIVO</button>
 </div>
 
 <div class="panel">
-<h3>✨ Modo Beleza</h3>
-<label>Luminosidade
+<h3>✨ BEAUTY ENGINE</h3>
+
+<label>Iluminação
 <input id="bright" type="range" min="70" max="160" value="110">
 </label>
-<label>Suavização
-<input id="smooth" type="range" min="0" max="4" step=".2" value="0">
-</label>
+
 <label>Contraste
 <input id="contrast" type="range" min="70" max="160" value="110">
 </label>
-<label>Saturação
+
+<label>Cor e saturação
 <input id="saturation" type="range" min="0" max="200" value="110">
 </label>
-<label>Nitidez visual
-<input id="sharp" type="range" min="80" max="150" value="110">
+
+<label>Suavização
+<input id="smooth" type="range" min="0" max="3" step=".2" value="0">
+</label>
+
+<label>Nitidez
+<input id="sharp" type="range" min="0" max="100" value="15">
 </label>
 </div>
 
 <div class="panel">
-<h3>🎨 Filtros</h3>
+<h3>🎨 ESTILOS PROFISSIONAIS</h3>
 <div class="filters">
-<button onclick="filter('none')">Natural</button>
-<button onclick="filter('warm')">Quente</button>
-<button onclick="filter('mono')">P&B</button>
-<button onclick="filter('vivid')">Vibrante</button>
-<button onclick="filter('soft')">Suave</button>
-<button onclick="filter('cool')">Frio</button>
+<button onclick="setFilter('natural')">Natural</button>
+<button onclick="setFilter('portrait')">Retrato</button>
+<button onclick="setFilter('cinema')">Cinema</button>
+<button onclick="setFilter('warm')">Quente</button>
+<button onclick="setFilter('mono')">P&B</button>
+<button onclick="setFilter('vivid')">Vibrante</button>
 </div>
 </div>
 
 <div class="panel">
-<h3>📸 Configurações</h3>
+<h3>📷 CONTROLO DA CÂMERA</h3>
+
 <label>Zoom
 <input id="zoom" type="range" min="1" max="3" step=".1" value="1">
 </label>
+
 <label>Temporizador
 <select id="timer">
 <option value="0">Desativado</option>
@@ -97,10 +107,26 @@ select{background:#292932;color:white;padding:10px;border:0;border-radius:8px}
 <option value="10">10 segundos</option>
 </select>
 </label>
-<button onclick="reset()">RESTAURAR AJUSTES</button>
+
+<label>Qualidade de exportação
+<select id="quality">
+<option value=".95">Alta</option>
+<option value=".98" selected>Máxima</option>
+</select>
+</label>
+
+<button onclick="resetAll()">RESTAURAR TUDO</button>
+</div>
+
+<div class="panel">
+<h3>⚙️ INFORMAÇÕES</h3>
+<p id="resolution">Resolução: aguardando câmera</p>
+<p id="hardware">Captura nativa: a verificar</p>
+<small>A resolução final depende do sensor e das capacidades disponibilizadas pelo Android.</small>
 </div>
 
 <button id="save" onclick="savePhoto()">⬇ GUARDAR FOTOGRAFIA</button>
+
 </main>
 
 <script>
@@ -112,20 +138,23 @@ const $=id=>document.getElementById(id);
 let stream=null;
 let camera="environment";
 let captured=false;
-let preset="none";
+let preset="natural";
 let timerRunning=false;
+let original=null;
+let photoObject=null;
+let hardwareZoom=false;
 
-const presets={
-none:"",
-warm:"sepia(.15) saturate(1.2)",
+const filters={
+natural:"",
+portrait:"saturate(1.08) contrast(1.03)",
+cinema:"contrast(1.12) saturate(1.15) sepia(.08)",
+warm:"sepia(.16) saturate(1.2)",
 mono:"grayscale(1)",
-vivid:"saturate(1.5) contrast(1.08)",
-soft:"saturate(1.1) brightness(1.04)",
-cool:"hue-rotate(10deg) saturate(1.1)"
+vivid:"saturate(1.5) contrast(1.08)"
 };
 
 function effects(){
-return `brightness(${$("bright").value}%) contrast(${$("contrast").value}%) saturate(${$("saturation").value}%) blur(${$("smooth").value}px) ${presets[preset]}`;
+return `brightness(${$("bright").value}%) contrast(${$("contrast").value}%) saturate(${$("saturation").value}%) blur(${$("smooth").value}px) ${filters[preset]}`;
 }
 
 function status(t){
@@ -137,23 +166,48 @@ try{
 if(stream)stream.getTracks().forEach(t=>t.stop());
 
 stream=await navigator.mediaDevices.getUserMedia({
+audio:false,
 video:{
 facingMode:camera,
-width:{ideal:1920},
-height:{ideal:1080}
-},
-audio:false
+width:{ideal:3840},
+height:{ideal:2160}
+}
 });
 
 video.srcObject=stream;
+await video.play();
+
 video.style.display="block";
 canvas.style.display="none";
 captured=false;
+original=null;
+photoObject=null;
 $("save").style.display="none";
+
+const track=stream.getVideoTracks()[0];
+const settings=track.getSettings();
+
+$("resolution").textContent=
+"Pré-visualização: "+settings.width+" × "+settings.height;
+
+hardwareZoom=false;
+
+if(typeof track.getCapabilities==="function"){
+const caps=track.getCapabilities();
+if(caps.zoom){
+$("zoom").min=caps.zoom.min||1;
+$("zoom").max=Math.min(caps.zoom.max||3,5);
+hardwareZoom=true;
+}
+}
+
+$("hardware").textContent=
+"Captura nativa: "+(window.ImageCapture?"Disponível":"Não disponível");
+
 apply();
 status("Câmera pronta!");
 }catch(e){
-status("Verifica a autorização da câmera.");
+status("Erro ao abrir câmera. Verifica as permissões.");
 }
 }
 
@@ -162,7 +216,7 @@ camera=camera==="environment"?"user":"environment";
 startCamera();
 }
 
-function filter(f){
+function setFilter(f){
 preset=f;
 apply();
 }
@@ -172,30 +226,47 @@ if(captured){
 canvas.style.filter=effects();
 }else{
 video.style.filter=effects();
+if(!hardwareZoom){
 video.style.transform=`scale(${$("zoom").value})`;
+}else{
+video.style.transform="none";
+}
 }
 }
 
-["bright","smooth","contrast","saturation","sharp","zoom"].forEach(id=>{
+["bright","contrast","saturation","smooth","sharp"].forEach(id=>{
 $(id).addEventListener("input",apply);
+});
+
+$("zoom").addEventListener("input",async()=>{
+if(!stream)return;
+const track=stream.getVideoTracks()[0];
+try{
+if(hardwareZoom){
+await track.applyConstraints({
+advanced:[{zoom:Number($("zoom").value)}]
+});
+}else{
+video.style.transform=`scale(${$("zoom").value})`;
+}
+}catch(e){}
 });
 
 function takePhoto(){
 if(!video.videoWidth)return status("Aguarda a câmera iniciar.");
 if(timerRunning)return;
 
-let seconds=Number($("timer").value);
+const seconds=Number($("timer").value);
 
 if(seconds){
 timerRunning=true;
 let count=seconds;
-status("Fotografia em "+count+" segundos...");
+status("Fotografia em "+count+" segundos");
 
 const interval=setInterval(()=>{
 count--;
-if(count>0){
-status("Fotografia em "+count+"...");
-}else{
+if(count>0)status("Fotografia em "+count+"...");
+else{
 clearInterval(interval);
 timerRunning=false;
 capture();
@@ -204,59 +275,129 @@ capture();
 }else capture();
 }
 
-function capture(){
-const w=video.videoWidth;
-const h=video.videoHeight;
-const z=Number($("zoom").value);
+async function capture(){
+try{
+const track=stream.getVideoTracks()[0];
 
-canvas.width=w;
-canvas.height=h;
-ctx.save();
-
-if(camera==="user"){
-ctx.translate(w,0);
-ctx.scale(-1,1);
+if(window.ImageCapture){
+try{
+const captureEngine=new ImageCapture(track);
+photoObject=await captureEngine.takePhoto();
+original=await createImageBitmap(photoObject);
+}catch(e){
+photoObject=null;
+}
 }
 
-const cw=w/z,ch=h/z;
-ctx.drawImage(video,(w-cw)/2,(h-ch)/2,cw,ch,0,0,w,h);
+if(!original){
+original=await createImageBitmap(video);
+}
+
+canvas.width=original.width;
+canvas.height=original.height;
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+if(camera==="user"){
+ctx.save();
+ctx.translate(canvas.width,0);
+ctx.scale(-1,1);
+ctx.drawImage(original,0,0);
 ctx.restore();
+}else{
+ctx.drawImage(original,0,0);
+}
 
 video.style.display="none";
 canvas.style.display="block";
 captured=true;
-apply();
+
+$("resolution").textContent=
+"Fotografia: "+canvas.width+" × "+canvas.height;
 
 $("save").style.display="block";
-status("Fotografia capturada!");
+apply();
+status("Captura original preservada. Ajusta a fotografia!");
+
+}catch(e){
+status("Não foi possível processar a fotografia.");
+}
 }
 
-function reset(){
-["bright","contrast","saturation","sharp"].forEach(id=>{
-$(id).value=110;
-});
+function sharpenImage(source,amount){
+if(amount<=0)return source;
+
+const w=source.width,h=source.height;
+const input=source.getContext("2d");
+const img=input.getImageData(0,0,w,h);
+const data=img.data;
+const originalData=new Uint8ClampedArray(data);
+const strength=amount/100;
+
+for(let y=1;y<h-1;y++){
+for(let x=1;x<w-1;x++){
+const i=(y*w+x)*4;
+for(let c=0;c<3;c++){
+const sum=
+originalData[i-4+c]+
+originalData[i+4+c]+
+originalData[i-w*4+c]+
+originalData[i+w*4+c];
+data[i+c]=Math.max(0,Math.min(255,
+originalData[i+c]+strength*(4*originalData[i+c]-sum)*.25
+));
+}
+}
+}
+
+input.putImageData(img,0,0);
+return source;
+}
+
+function resetAll(){
+$("bright").value=110;
+$("contrast").value=110;
+$("saturation").value=110;
 $("smooth").value=0;
+$("sharp").value=15;
 $("zoom").value=1;
-preset="none";
+preset="natural";
 apply();
 }
 
-function savePhoto(){
+async function savePhoto(){
 if(!captured)return;
+
+status("A processar imagem em alta qualidade...");
 
 const output=document.createElement("canvas");
 output.width=canvas.width;
 output.height=canvas.height;
 
 const out=output.getContext("2d");
+
 out.filter=effects();
 out.drawImage(canvas,0,0);
+out.filter="none";
 
+sharpenImage(output,Number($("sharp").value));
+
+const blob=await new Promise(resolve=>{
+output.toBlob(resolve,"image/jpeg",Number($("quality").value));
+});
+
+if(!blob){
+status("Erro ao exportar imagem.");
+return;
+}
+
+const url=URL.createObjectURL(blob);
 const link=document.createElement("a");
-link.download="GIL-CAMERA-"+Date.now()+".jpg";
-link.href=output.toDataURL("image/jpeg",.98);
+link.href=url;
+link.download="GIL-CAMERA-V5-"+Date.now()+".jpg";
 link.click();
 
+setTimeout(()=>URL.revokeObjectURL(url),30000);
 status("Fotografia exportada!");
 }
 
@@ -266,9 +407,7 @@ startCamera();
 <script>
 if("serviceWorker" in navigator){
 window.addEventListener("load",()=>{
-navigator.serviceWorker.register("./sw.js")
-.then(()=>console.log("GIL CAMERA: modo offline preparado"))
-.catch(error=>console.log("Erro offline:",error));
+navigator.serviceWorker.register("./sw.js");
 });
 }
 </script>

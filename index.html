@@ -3,432 +3,469 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101014">
-<link rel="manifest" href="./manifest.json">
-<title>GIL CAMERA V6</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090909">
+<title>GIL CAMERA V7</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101014;color:#fff;font-family:Arial,sans-serif}
-header{text-align:center;padding:20px;background:#19191f}
-h1{color:#e8c477;letter-spacing:4px;margin:0}
-header p{color:#aaa;font-size:11px}
-main{max-width:540px;margin:auto;padding:12px}
-.preview{width:100%;aspect-ratio:3/4;background:#25252b;border-radius:18px;overflow:hidden}
-video,canvas{width:100%;height:100%;object-fit:contain}
-canvas{display:none}
-.controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:15px 0}
-button{background:#292932;color:white;border:0;padding:12px;border-radius:10px;font-weight:bold}
-button:active{transform:scale(.97)}
-.capture{background:#e8c477;color:#111;padding:17px 25px}
-.panel{background:#1b1b22;padding:15px;border-radius:15px;margin:12px 0}
-h3{color:#e8c477;margin:0 0 12px}
-label{display:block;font-size:13px;margin:15px 0}
-input[type=range]{width:100%;margin-top:9px;accent-color:#e8c477}
-select{width:100%;padding:11px;background:#292932;color:white;border:0;border-radius:8px}
-.filters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.filters button{padding:12px 5px}
-#save{display:none;width:100%;background:#e8c477;color:#111;margin:12px 0}
-#status{text-align:center;color:#aaa;font-size:12px}
-small{color:#999;line-height:1.5}
-.info{font-size:13px;line-height:1.6;color:#ccc;overflow-wrap:anywhere}
+body{margin:0;background:#090909;color:#fff;font-family:Arial,sans-serif}
+header{padding:16px;text-align:center;background:#111;border-bottom:1px solid #292929}
+header h1{margin:0;font-size:22px;letter-spacing:3px}
+header small{color:#aaa}
+main{max-width:650px;margin:auto;padding:12px}
+#previewBox{position:relative;background:#000;border-radius:16px;overflow:hidden;aspect-ratio:3/4}
+video{width:100%;height:100%;object-fit:cover;display:block}
+#status{font-size:12px;color:#aaa;padding:10px 2px;line-height:1.5}
+.controls{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:10px 0}
+button,select{border:1px solid #383838;background:#191919;color:white;padding:13px 10px;border-radius:10px;font-size:14px}
+button:active{background:#333}
+.primary{background:#e8e8e8;color:#111;font-weight:bold}
+.record{background:#a80019;border-color:#e22}
+.wide{grid-column:1/-1}
+h3{font-size:14px;color:#ddd;margin:18px 0 8px}
+label{font-size:12px;color:#bbb;display:block;margin:10px 0 5px}
+input[type=range]{width:100%;accent-color:white}
+#result{width:100%;display:none;border-radius:12px;margin-top:12px}
+#download{display:none;text-align:center;margin:12px 0;padding:14px;background:#eee;color:#111;text-decoration:none;border-radius:10px;font-weight:bold}
+.note{font-size:11px;color:#888;line-height:1.5}
+#recIndicator{position:absolute;top:12px;left:12px;background:#b00020;padding:7px 10px;border-radius:20px;font-size:12px;display:none}
 </style>
 </head>
-
 <body>
 <header>
 <h1>GIL CAMERA</h1>
-<p>V6 • MAXIMUM PHOTOGRAPHY ENGINE</p>
+<small>V7 • BEAUTY GLOW • CINEMATIC</small>
 </header>
 
 <main>
-<div class="preview">
-<video id="video" autoplay playsinline></video>
-<canvas id="canvas"></canvas>
+<div id="previewBox">
+<video id="video" autoplay playsinline muted></video>
+<div id="recIndicator">● REC</div>
 </div>
 
-<p id="status">A iniciar sistema...</p>
+<div id="status">A iniciar câmara...</div>
 
 <div class="controls">
-<button onclick="switchCamera()">↻ CÂMERA</button>
-<button class="capture" onclick="takePhoto()">● CAPTURAR</button>
-<button onclick="startCamera()">AO VIVO</button>
+<button class="primary" id="startBtn">LIGAR CÂMARA</button>
+<button id="switchBtn">TROCAR CÂMARA</button>
+<button class="primary" id="photoBtn">FOTOGRAFAR</button>
+<button class="record" id="recordBtn">● GRAVAR VÍDEO</button>
+<button id="stopBtn" disabled>PARAR VÍDEO</button>
+<button id="downloadVideoBtn" disabled>GUARDAR VÍDEO</button>
 </div>
 
-<div class="panel">
-<h3>✨ BEAUTY ENGINE</h3>
-
-<label>Iluminação
-<input id="bright" type="range" min="70" max="160" value="110">
-</label>
-
-<label>Contraste
-<input id="contrast" type="range" min="70" max="160" value="110">
-</label>
-
-<label>Cor e saturação
-<input id="saturation" type="range" min="0" max="200" value="110">
-</label>
-
-<label>Suavização
-<input id="smooth" type="range" min="0" max="3" step=".2" value="0">
-</label>
-
-<label>Nitidez
-<input id="sharp" type="range" min="0" max="100" value="15">
-</label>
+<h3>AJUSTES AUTOMÁTICOS</h3>
+<div class="controls">
+<button id="glowBtn">✨ BEAUTY GLOW: ON</button>
+<button id="cinemaBtn">🎬 LUZ CINEMA: ON</button>
+<button id="blurBtn">◉ FUNDO ADAPTIVE: ON</button>
 </div>
 
-<div class="panel">
-<h3>🎨 ESTILOS PROFISSIONAIS</h3>
-<div class="filters">
-<button onclick="setFilter('natural')">Natural</button>
-<button onclick="setFilter('portrait')">Retrato</button>
-<button onclick="setFilter('cinema')">Cinema</button>
-<button onclick="setFilter('warm')">Quente</button>
-<button onclick="setFilter('mono')">P&B</button>
-<button onclick="setFilter('vivid')">Vibrante</button>
-</div>
-</div>
+<h3>AJUSTE MANUAL</h3>
+<label>Luminosidade</label>
+<input id="brightness" type="range" min="80" max="140" value="108">
+<label>Contraste</label>
+<input id="contrast" type="range" min="80" max="150" value="112">
+<label>Saturação</label>
+<input id="saturation" type="range" min="80" max="150" value="110">
 
-<div class="panel">
-<h3>📷 CONTROLO DA CÂMERA</h3>
-
-<label>Zoom
-<input id="zoom" type="range" min="1" max="3" step=".1" value="1">
-</label>
-
-<label>Temporizador
-<select id="timer">
-<option value="0">Desativado</option>
-<option value="3">3 segundos</option>
-<option value="5">5 segundos</option>
-<option value="10">10 segundos</option>
-</select>
-</label>
-
-<label>Qualidade JPEG
+<h3>FOTOGRAFIA</h3>
+<div class="controls">
 <select id="quality">
-<option value=".95">Alta</option>
-<option value=".98" selected>Máxima</option>
+<option value="0.98">JPEG — qualidade máxima</option>
+<option value="0.92">JPEG — alta qualidade</option>
+<option value="0.85">JPEG — ficheiro menor</option>
 </select>
-</label>
-
-<button onclick="resetAll()">RESTAURAR TUDO</button>
+<button id="resetBtn">REINICIAR AJUSTES</button>
 </div>
 
-<div class="panel">
-<h3>⚙️ DIAGNÓSTICO V6</h3>
-<div class="info" id="resolution">Resolução: a verificar</div>
-<div class="info" id="hardware">Captura nativa: a verificar</div>
-<div class="info" id="captureInfo">Fotografia: aguardando</div>
-<div class="info" id="megapixels"></div>
-<small>
-A resolução depende do sensor, do Android e do suporte do navegador.
-Aumentar as dimensões de exportação não cria detalhes que o sensor não captou.
-</small>
-</div>
+<img id="result" alt="Fotografia processada">
+<a id="download" download="GIL-CAMERA-V7.jpg">GUARDAR FOTOGRAFIA</a>
 
-<button id="save" onclick="savePhoto()">⬇ GUARDAR FOTOGRAFIA</button>
-
+<p class="note">
+A fotografia tenta usar a captura nativa de maior resolução disponível.
+O vídeo usa uma transmissão mais leve para melhorar a fluidez.
+O desfoque adaptativo é uma aproximação visual e pode não separar perfeitamente
+o cabelo, o corpo e o fundo.
+</p>
 </main>
 
 <script>
-const video=document.getElementById("video");
-const canvas=document.getElementById("canvas");
-const ctx=canvas.getContext("2d",{willReadFrequently:true});
-const $=id=>document.getElementById(id);
+const video = document.getElementById("video");
+const statusBox = document.getElementById("status");
+const result = document.getElementById("result");
+const download = document.getElementById("download");
+const recIndicator = document.getElementById("recIndicator");
 
-let stream=null;
-let camera="environment";
-let captured=false;
-let preset="natural";
-let timerRunning=false;
-let original=null;
-let hardwareZoom=false;
-let nativeCapture=false;
-let photoBlob=null;
+let stream = null;
+let recorder = null;
+let chunks = [];
+let videoBlob = null;
+let facing = "environment";
+let recording = false;
+let glow = true;
+let cinema = true;
+let blur = true;
 
-const filters={
-natural:"",
-portrait:"saturate(1.08) contrast(1.04)",
-cinema:"contrast(1.12) saturate(1.15) sepia(.08)",
-warm:"sepia(.16) saturate(1.2)",
-mono:"grayscale(1)",
-vivid:"saturate(1.5) contrast(1.08)"
-};
-
-function status(t){
-$("status").textContent=t;
+function status(msg){
+ statusBox.textContent = msg;
 }
 
-function effects(){
-return `brightness(${$("bright").value}%) contrast(${$("contrast").value}%) saturate(${$("saturation").value}%) blur(${$("smooth").value}px) ${filters[preset]}`;
-}
-
-function megapixels(w,h){
-return ((w*h)/1000000).toFixed(1)+" MP";
-}
-
-function showDimensions(w,h){
-$("megapixels").textContent=
-"Total de pixels: "+megapixels(w,h);
+function stopStream(){
+ if(stream){
+  stream.getTracks().forEach(t=>t.stop());
+  stream=null;
+ }
+ video.srcObject=null;
 }
 
 async function startCamera(){
-try{
-if(!navigator.mediaDevices?.getUserMedia){
-throw new Error("Câmara não suportada");
+ if(recording) return;
+ stopStream();
+ status("A ligar câmara...");
+ try{
+  stream = await navigator.mediaDevices.getUserMedia({
+   audio:false,
+   video:{
+    facingMode:{ideal:facing},
+    width:{ideal:1920},
+    height:{ideal:1080},
+    frameRate:{ideal:30,max:30}
+   }
+  });
+  video.srcObject=stream;
+  await video.play();
+
+  const track=stream.getVideoTracks()[0];
+  const settings=track.getSettings();
+  status(
+   "Vídeo ativo: "+(settings.width||"?")+" × "+(settings.height||"?")+
+   " | "+(settings.frameRate||"?")+" FPS"+
+   " | Preparado para fotografia de alta resolução."
+  );
+ }catch(e){
+  status("Não foi possível ligar a câmara: "+e.message);
+ }
 }
 
-if(stream){
-stream.getTracks().forEach(t=>t.stop());
+async function takeHighResolutionPhoto(){
+ if(!stream){
+  await startCamera();
+  if(!stream) return null;
+ }
+
+ const oldFacing=facing;
+ const oldStream=stream;
+ const oldTrack=oldStream.getVideoTracks()[0];
+
+ status("A preparar captura de alta resolução...");
+
+ // Tenta usar a captura nativa do sensor.
+ if("ImageCapture" in window){
+  try{
+   const imageCapture=new ImageCapture(oldTrack);
+   const photo=await imageCapture.takePhoto();
+   if(photo && photo.size>0) return photo;
+  }catch(e){
+   console.log("Captura nativa não disponível:",e);
+  }
+ }
+
+ // Alternativa: captura do quadro de vídeo.
+ const canvas=document.createElement("canvas");
+ canvas.width=video.videoWidth || 1920;
+ canvas.height=video.videoHeight || 1080;
+ const ctx=canvas.getContext("2d");
+ ctx.drawImage(video,0,0,canvas.width,canvas.height);
+
+ return await new Promise(resolve=>{
+  canvas.toBlob(resolve,"image/jpeg",0.98);
+ });
 }
 
-captured=false;
-original=null;
-photoBlob=null;
-nativeCapture=false;
+function processPhoto(blob){
+ return new Promise((resolve,reject)=>{
+  const image=new Image();
+  const url=URL.createObjectURL(blob);
 
-video.style.display="block";
-canvas.style.display="none";
-$("save").style.display="none";
+  image.onload=()=>{
+   try{
+    const canvas=document.createElement("canvas");
+    canvas.width=image.naturalWidth;
+    canvas.height=image.naturalHeight;
+    const ctx=canvas.getContext("2d",{willReadFrequently:true});
 
-status("A procurar a maior resolução disponível...");
+    // Camada base: imagem original.
+    ctx.drawImage(image,0,0);
 
-const constraints={
-audio:false,
-video:{
-facingMode:{ideal:camera},
-width:{ideal:4096},
-height:{ideal:4096},
-frameRate:{ideal:30},
-resizeMode:"none"
+    const b=Number(document.getElementById("brightness").value);
+    const c=Number(document.getElementById("contrast").value);
+    const s=Number(document.getElementById("saturation").value);
+
+    // Tratamento global de luz e cor.
+    const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
+    const d=pixels.data;
+    const contrast=(c/100);
+    const saturation=s/100;
+    const brightness=b/100;
+
+    for(let i=0;i<d.length;i+=4){
+     let r=d[i],g=d[i+1],bl=d[i+2];
+
+     r=((r-128)*contrast+128)*brightness;
+     g=((g-128)*contrast+128)*brightness;
+     bl=((bl-128)*contrast+128)*brightness;
+
+     const gray=0.299*r+0.587*g+0.114*bl;
+     r=gray+(r-gray)*saturation;
+     g=gray+(g-gray)*saturation;
+     bl=gray+(bl-gray)*saturation;
+
+     if(cinema){
+      // Curva cinematográfica suave.
+      r=r*1.025;
+      g=g*0.995;
+      bl=bl*0.97;
+     }
+
+     if(glow){
+      // Brilho subtil em tons de pele.
+      const max=Math.max(r,g,bl);
+      const min=Math.min(r,g,bl);
+      const skinLike=(r>g && r>bl && r>55 && g>25 &&
+       r-g>8 && max-min>12);
+      if(skinLike){
+       r=r*1.025+2;
+       g=g*1.018+2;
+       bl=bl*1.012+2;
+      }
+     }
+
+     d[i]=Math.max(0,Math.min(255,r));
+     d[i+1]=Math.max(0,Math.min(255,g));
+     d[i+2]=Math.max(0,Math.min(255,bl));
+    }
+    ctx.putImageData(pixels,0,0);
+
+    // Desfoque adaptativo aproximado:
+    // imagem desfocada + máscara oval central nítida.
+    if(blur){
+     const blurred=document.createElement("canvas");
+     blurred.width=canvas.width;
+     blurred.height=canvas.height;
+     const bx=blurred.getContext("2d");
+
+     bx.filter="blur("+Math.max(8,Math.round(canvas.width*0.008))+"px)";
+     bx.drawImage(canvas,0,0);
+     bx.filter="none";
+
+     // Mantém a imagem nítida na região central.
+     const sharp=document.createElement("canvas");
+     sharp.width=canvas.width;
+     sharp.height=canvas.height;
+     const sx=sharp.getContext("2d");
+     sx.drawImage(canvas,0,0);
+
+     const mask=document.createElement("canvas");
+     mask.width=canvas.width;
+     mask.height=canvas.height;
+     const mx=mask.getContext("2d");
+     const cx=canvas.width*0.5;
+     const cy=canvas.height*0.43;
+     const rx=canvas.width*0.36;
+     const ry=canvas.height*0.38;
+
+     mx.fillStyle="black";
+     mx.fillRect(0,0,mask.width,mask.height);
+     mx.save();
+     mx.translate(cx,cy);
+     mx.scale(rx,ry);
+     const grad=mx.createRadialGradient(0,0,0.45,0,0,1.15);
+     grad.addColorStop(0,"white");
+     grad.addColorStop(0.72,"white");
+     grad.addColorStop(1,"rgba(255,255,255,0)");
+     mx.fillStyle=grad;
+     mx.beginPath();
+     mx.arc(0,0,1.15,0,Math.PI*2);
+     mx.fill();
+     mx.restore();
+
+     sx.globalCompositeOperation="destination-in";
+     sx.drawImage(mask,0,0);
+     sx.globalCompositeOperation="source-over";
+
+     ctx.clearRect(0,0,canvas.width,canvas.height);
+     ctx.drawImage(blurred,0,0);
+     ctx.drawImage(sharp,0,0);
+    }
+
+    canvas.toBlob(out=>{
+     URL.revokeObjectURL(url);
+     if(!out){reject(new Error("Falha ao processar imagem."));return;}
+     resolve({blob:out,width:canvas.width,height:canvas.height});
+    },"image/jpeg",Number(document.getElementById("quality").value));
+
+   }catch(e){
+    URL.revokeObjectURL(url);
+    reject(e);
+   }
+  };
+
+  image.onerror=()=>{
+   URL.revokeObjectURL(url);
+   reject(new Error("Não foi possível abrir a fotografia."));
+  };
+
+  image.src=url;
+ });
 }
+
+async function takePhoto(){
+ if(recording) return;
+ document.getElementById("photoBtn").disabled=true;
+ result.style.display="none";
+ download.style.display="none";
+
+ try{
+  const photo=await takeHighResolutionPhoto();
+  if(!photo) throw new Error("A captura falhou.");
+
+  status("A processar fotografia. Aguarda...");
+  const processed=await processPhoto(photo);
+  const url=URL.createObjectURL(processed.blob);
+
+  result.src=url;
+  result.style.display="block";
+  download.href=url;
+  download.style.display="block";
+
+  const mp=(processed.width*processed.height/1000000).toFixed(1);
+  status("Fotografia pronta: "+processed.width+" × "+processed.height+
+   " | "+mp+" MP | "+Math.round(processed.blob.size/1024)+" KB");
+
+ }catch(e){
+  status("Erro na fotografia: "+e.message);
+ }finally{
+  document.getElementById("photoBtn").disabled=false;
+ }
+}
+
+function startRecording(){
+ if(!stream || recording) return;
+ try{
+  chunks=[];
+  videoBlob=null;
+
+  const types=[
+   "video/webm;codecs=vp9",
+   "video/webm;codecs=vp8",
+   "video/webm"
+  ];
+  let mime="";
+  for(const t of types){
+   if(MediaRecorder.isTypeSupported(t)){mime=t;break;}
+  }
+
+  recorder=mime?
+   new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:5000000}):
+   new MediaRecorder(stream);
+
+  recorder.ondataavailable=e=>{
+   if(e.data && e.data.size>0) chunks.push(e.data);
+  };
+
+  recorder.onstop=()=>{
+   videoBlob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});
+   document.getElementById("downloadVideoBtn").disabled=false;
+   status("Vídeo pronto: "+Math.round(videoBlob.size/1024/1024*10)/10+" MB. Toca em GUARDAR VÍDEO.");
+  };
+
+  recorder.start(1000);
+  recording=true;
+  recIndicator.style.display="block";
+  document.getElementById("recordBtn").disabled=true;
+  document.getElementById("stopBtn").disabled=false;
+  document.getElementById("photoBtn").disabled=true;
+  status("A gravar vídeo. Evita sair da aplicação durante a gravação.");
+ }catch(e){
+  status("Não foi possível gravar: "+e.message);
+ }
+}
+
+function stopRecording(){
+ if(recorder && recording){
+  recorder.stop();
+  recording=false;
+  recIndicator.style.display="none";
+  document.getElementById("recordBtn").disabled=false;
+  document.getElementById("stopBtn").disabled=true;
+  document.getElementById("photoBtn").disabled=false;
+ }
+}
+
+function saveVideo(){
+ if(!videoBlob) return;
+ const url=URL.createObjectURL(videoBlob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="GIL-CAMERA-V7-"+Date.now()+".webm";
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+ status("Vídeo enviado para download. Verifica a pasta Downloads do telefone.");
+}
+
+document.getElementById("startBtn").onclick=startCamera;
+document.getElementById("photoBtn").onclick=takePhoto;
+document.getElementById("recordBtn").onclick=startRecording;
+document.getElementById("stopBtn").onclick=stopRecording;
+document.getElementById("downloadVideoBtn").onclick=saveVideo;
+
+document.getElementById("switchBtn").onclick=async()=>{
+ if(recording) return;
+ facing=facing==="environment"?"user":"environment";
+ await startCamera();
 };
 
-stream=await navigator.mediaDevices.getUserMedia(constraints);
-video.srcObject=stream;
-await video.play();
+document.getElementById("glowBtn").onclick=()=>{
+ glow=!glow;
+ document.getElementById("glowBtn").textContent=
+  glow?"✨ BEAUTY GLOW: ON":"✨ BEAUTY GLOW: OFF";
+};
 
-const track=stream.getVideoTracks()[0];
-let settings=track.getSettings();
-let caps={};
+document.getElementById("cinemaBtn").onclick=()=>{
+ cinema=!cinema;
+ document.getElementById("cinemaBtn").textContent=
+  cinema?"🎬 LUZ CINEMA: ON":"🎬 LUZ CINEMA: OFF";
+};
 
-if(typeof track.getCapabilities==="function"){
-try{
-caps=track.getCapabilities();
-}catch(e){}
-}
+document.getElementById("blurBtn").onclick=()=>{
+ blur=!blur;
+ document.getElementById("blurBtn").textContent=
+  blur?"◉ FUNDO ADAPTIVE: ON":"◉ FUNDO ADAPTIVE: OFF";
+};
 
-// Tenta solicitar o limite máximo anunciado pelo dispositivo.
-if(caps.width?.max && caps.height?.max){
-try{
-await track.applyConstraints({
-width:{ideal:caps.width.max},
-height:{ideal:caps.height.max}
-});
-settings=track.getSettings();
-}catch(e){}
-}
+document.getElementById("resetBtn").onclick=()=>{
+ document.getElementById("brightness").value=108;
+ document.getElementById("contrast").value=112;
+ document.getElementById("saturation").value=110;
+ glow=true;cinema=true;blur=true;
+ document.getElementById("glowBtn").textContent="✨ BEAUTY GLOW: ON";
+ document.getElementById("cinemaBtn").textContent="🎬 LUZ CINEMA: ON";
+ document.getElementById("blurBtn").textContent="◉ FUNDO ADAPTIVE: ON";
+ status("Ajustes reiniciados.");
+};
 
-$("resolution").textContent=
-"Vídeo ativo: "+(settings.width||"?")+" × "+(settings.height||"?");
-
-if(caps.width?.max && caps.height?.max){
-$("resolution").textContent+=
-" | Limites anunciados: "+caps.width.max+" × "+caps.height.max;
-}
-
-hardwareZoom=false;
-
-$("zoom").min=1;
-$("zoom").max=3;
-$("zoom").value=1;
-
-if(caps.zoom){
-$("zoom").min=caps.zoom.min||1;
-$("zoom").max=Math.min(caps.zoom.max||3,8);
-hardwareZoom=true;
-}
-
-$("hardware").textContent=
-"Captura nativa: "+(window.ImageCapture?"API disponível":"API não disponível")+
-" | Zoom físico: "+(hardwareZoom?"disponível":"não confirmado");
-
-$("captureInfo").textContent="Aguardando fotografia nativa.";
-
-apply();
-status("Câmera pronta. Resolução solicitada ao máximo!");
-
-}catch(e){
-console.error(e);
-status("Erro ao abrir câmera: verifica as permissões e tenta novamente.");
-}
-}
-
-function switchCamera(){
-camera=camera==="environment"?"user":"environment";
-startCamera();
-}
-
-function setFilter(f){
-preset=f;
-apply();
-}
-
-function apply(){
-if(captured){
-canvas.style.filter=effects();
+if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+ status("Este navegador não suporta acesso à câmara.");
 }else{
-video.style.filter=effects();
-if(!hardwareZoom){
-video.style.transform=`scale(${$("zoom").value})`;
-}else{
-video.style.transform="none";
+ startCamera();
 }
-}
-}
-
-["bright","contrast","saturation","smooth","sharp"].forEach(id=>{
-$(id).addEventListener("input",apply);
-});
-
-$("zoom").addEventListener("input",async()=>{
-if(!stream)return;
-
-const track=stream.getVideoTracks()[0];
-
-try{
-if(hardwareZoom){
-await track.applyConstraints({
-advanced:[{zoom:Number($("zoom").value)}]
-});
-}else{
-video.style.transform=`scale(${$("zoom").value})`;
-}
-}catch(e){}
-});
-
-function takePhoto(){
-if(!video.videoWidth){
-status("Aguarda a câmera iniciar.");
-return;
-}
-
-if(timerRunning)return;
-
-const seconds=Number($("timer").value);
-
-if(seconds){
-timerRunning=true;
-let count=seconds;
-status("Fotografia em "+count+" segundos...");
-
-const interval=setInterval(()=>{
-count--;
-if(count>0){
-status("Fotografia em "+count+"...");
-}else{
-clearInterval(interval);
-timerRunning=false;
-capture();
-}
-},1000);
-}else{
-capture();
-}
-}
-
-async function capture(){
-try{
-const track=stream.getVideoTracks()[0];
-let bitmap=null;
-photoBlob=null;
-nativeCapture=false;
-
-if(window.ImageCapture){
-try{
-const engine=new ImageCapture(track);
-let settings={};
-
-if(typeof engine.getPhotoCapabilities==="function"){
-try{
-const caps=await engine.getPhotoCapabilities();
-
-if(caps.imageWidth?.max){
-settings.imageWidth=caps.imageWidth.max;
-}
-if(caps.imageHeight?.max){
-settings.imageHeight=caps.imageHeight.max;
-}
-}catch(e){}
-}
-
-photoBlob=await engine.takePhoto(settings);
-bitmap=await createImageBitmap(photoBlob);
-nativeCapture=true;
-
-}catch(e){
-console.warn("Captura nativa falhou:",e);
-photoBlob=null;
-}
-}
-
-if(!bitmap){
-bitmap=await createImageBitmap(video);
-}
-
-original=bitmap;
-
-canvas.width=bitmap.width;
-canvas.height=bitmap.height;
-
-ctx.clearRect(0,0,canvas.width,canvas.height);
-
-if(camera==="user"){
-ctx.save();
-ctx.translate(canvas.width,0);
-ctx.scale(-1,1);
-ctx.drawImage(bitmap,0,0);
-ctx.restore();
-}else{
-ctx.drawImage(bitmap,0,0);
-}
-
-video.style.display="none";
-canvas.style.display="block";
-captured=true;
-
-$("resolution").textContent=
-"Fotografia original: "+canvas.width+" × "+canvas.height;
-
-$("captureInfo").textContent=
-"Origem: "+(nativeCapture?"captura fotográfica nativa":"imagem do vídeo")+
-" | "+megapixels(canvas.width,canvas.height);
-
-$("hardware").textContent=
-"Formato original: "+(photoBlob?photoBlob.type:"frame de vídeo");
-
-showDimensions(canvas.width,canvas.height);
-
-$("save").style.display="block";
-apply();
-
-status("Captura concluída. Verifica a resolução!");
-
-}catch(e){
-console.error(e);
-status("Não foi possível capturar a fotografia.");
-}
-}
-
-function sharpenImage(source,amount){
-if(amount<=0)return;
-
-const w=source.width;
-const h=source.height;
+</script>
+</body>
+</html>
+ht;
 
 // Evita processamento excessivo em imagens demasiado grandes.
 if(w*h>16000000){

@@ -1,0 +1,12 @@
+
+{
+  "name": "GIL CAMERA",
+  "short_name": "GIL CAMERA",
+  "description": "Câmera profissional offline",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101014",
+  "theme_color": "#101014"
+}
